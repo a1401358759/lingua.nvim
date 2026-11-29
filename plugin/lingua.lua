@@ -37,6 +37,10 @@ local function map(mode, lhs, rhs, desc)
 	vim.keymap.set(mode, lhs, rhs, { desc = desc, silent = true })
 end
 
+if vim.g.lingua_no_maps then
+	return
+end
+
 map({ "n", "x" }, "<leader>tt", function()
 	run(nil, false)
 end, "Translate")

@@ -45,7 +45,7 @@ vim.pack.add({ "https://github.com/a1401358759/lingua.nvim" })
 | normal | `<leader>ty` | Copy the translation |
 | float | `q`, `<Esc>` | Close |
 
-Inside the config window, `j` and `k` move, `<CR>` applies the row, `e` cycles the effort levels that provider supports, and `q` closes. A level the provider does not have is not offered.
+Inside the config window, `j` and `k` move, `<CR>` applies the row, `e` cycles the effort levels that provider supports, and `q` closes. A level the provider does not have is not offered. A key that is already mapped is left unchanged.
 
 ## Providers
 
