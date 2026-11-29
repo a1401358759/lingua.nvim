@@ -33,6 +33,8 @@ function M.set(id)
 	opt("signcolumn", "no")
 	opt("statuscolumn", "")
 	opt("cursorline", false)
+	opt("wrap", false)
+	opt("list", false)
 	vim.bo[buf].buftype = "nofile"
 
 	local function masked()
@@ -46,11 +48,21 @@ function M.set(id)
 	end
 
 	local drawing = false
+	local shown_line = ""
+	local function normalize(text)
+		text = text:gsub("^%s+", ""):gsub("%s+$", "")
+		text = text:gsub("^[Bb]earer%s+", "")
+		text = text:gsub("%s", "")
+		text = text:gsub("^[\'\"]", ""):gsub("[\'\"]$", "")
+		text = text:gsub("\xe2\x80\xa2", "")
+		return text
+	end
 	local function draw(note)
 		drawing = true
+		shown_line = "  " .. masked()
 		vim.api.nvim_buf_set_lines(buf, 0, -1, false, {
 			"",
-			"  " .. masked(),
+			shown_line,
 			"",
 			"  " .. (note or "paste the key"),
 			"",
@@ -71,6 +83,7 @@ function M.set(id)
 		if value == "" then
 			return
 		end
+		value = normalize(value)
 		provider.key = value
 		draw("checking")
 		require("lingua.client").models(provider, function(names, err)
@@ -91,10 +104,18 @@ function M.set(id)
 			return
 		end
 		local line = vim.api.nvim_buf_get_lines(buf, 1, 2, false)[1] or ""
-		line = line:gsub("^%s+", ""):gsub("%s+$", "")
-		line = line:gsub("\xe2\x80\xa2", "")
-		if line ~= "" then
-			value = value .. line
+		-- draw() rewrites this line, and that rewrite fires TextChanged again.
+		-- The second pass must not treat the mask, or its last four characters, as more key.
+		if line == shown_line then
+			return
+		end
+		if shown_line ~= "" and line:sub(1, #shown_line) == shown_line then
+			local added = normalize(line:sub(#shown_line + 1))
+			if added ~= "" then
+				value = value .. added
+			end
+		else
+			value = normalize(line)
 		end
 		draw()
 	end
