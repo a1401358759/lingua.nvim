@@ -19,7 +19,13 @@ local function current()
 	return require("lingua.config").get()
 end
 
+local saved_cursor
+
 local function close()
+	if saved_cursor then
+		vim.o.guicursor = saved_cursor
+		saved_cursor = nil
+	end
 	if state.win and vim.api.nvim_win_is_valid(state.win) then
 		vim.api.nvim_win_close(state.win, true)
 	end
@@ -84,8 +90,8 @@ local function render()
 		local left, left_mark = pane_row(providers.list, index, opts.provider, state.focus == "provider")
 		local right, right_mark = pane_row(selected.models, index, opts.model, state.focus == "model")
 		local left_cell = fit(left, state.side)
-		local rule = "â"
-		local right_cell = fit(right == "" and "" or " " .. right, body)
+		local rule = "│"
+		local right_cell = right == "" and "" or (" " .. right)
 		local row_marks = { { #left_cell, rule, "LinguaMuted" } }
 		if left_mark then
 			row_marks[#row_marks + 1] = { 0, left_mark, "LinguaAccent" }
@@ -105,12 +111,12 @@ local function render()
 		chips[#chips + 1] = effort.id == opts.effort and ("[" .. effort.id .. "]") or effort.id
 	end
 	local status = selected.name .. "   " .. opts.model .. "   " .. key_text
-	put(fit(" " .. status, state.width), { { 1, status, "LinguaMuted" } })
+	put(" " .. status, { { 1, status, "LinguaMuted" } })
 	local effort_line = " effort  " .. table.concat(chips, "  ")
-	put(fit(effort_line, state.width), { { 1, "effort", "LinguaAccent" } })
+	put(effort_line, { { 1, "effort", "LinguaAccent" } })
 	local native = providers.effort(selected, opts.effort)
 	local native_text = " " .. (native and native.native or "") .. "    target " .. opts.target
-	put(fit(native_text, state.width), { { 1, native_text:sub(2), "LinguaMuted" } })
+	put(native_text, { { 1, native_text:sub(2), "LinguaMuted" } })
 
 	vim.bo[state.buf].modifiable = true
 	vim.api.nvim_buf_set_lines(state.buf, 0, -1, false, lines)
@@ -127,7 +133,7 @@ local function render()
 		end
 	end
 	if vim.api.nvim_win_is_valid(state.win) then
-		vim.api.nvim_win_set_cursor(state.win, { 1, 0 })
+		vim.api.nvim_win_set_cursor(state.win, { state.row, 0 })
 	end
 end
 
@@ -209,8 +215,10 @@ function M.open()
 		return
 	end
 	state.buf = vim.api.nvim_create_buf(false, true)
-	state.width = math.min(84, vim.o.columns - 4)
-	local height = math.min(22, vim.o.lines - 4)
+	local spec = require("lingua.providers").get(current().provider)
+	local rows = math.max(#require("lingua.providers").list, #spec.models)
+	state.width = math.min(72, vim.o.columns - 4)
+	local height = math.min(rows + 4, vim.o.lines - 4)
 	state.win = vim.api.nvim_open_win(state.buf, true, {
 		relative = "editor",
 		width = state.width,
@@ -232,6 +240,7 @@ function M.open()
 	opt("statuscolumn", "")
 	opt("cursorline", false)
 	opt("wrap", false)
+	opt("list", false)
 	vim.bo[state.buf].filetype = "lingua"
 	local function map(lhs, rhs)
 		vim.keymap.set("n", lhs, rhs, { buffer = state.buf, silent = true, nowait = true })
@@ -264,6 +273,8 @@ function M.open()
 	end)
 	map("<CR>", choose)
 	map("e", cycle_effort)
+	saved_cursor = vim.o.guicursor
+	vim.o.guicursor = "a:block-Normal"
 	state.focus = "provider"
 	state.row = 1
 	for index, provider in ipairs(require("lingua.providers").list) do
