@@ -61,7 +61,7 @@ A key is read from the environment variable first, then from `stdpath("data")/li
 
 `:Lingua key set` opens a masked prompt. `<C-o>` reveals it. `<CR>` lists the provider's models first, and the key is stored only when that succeeds. Nothing is spent on a completion, and the key is never written to a log.
 
-`stdpath("config")/lingua/config.json` keeps the provider, model, effort and target language. The target defaults to `zh-CN`. The same file is rewritten when the config window applies a row.
+`stdpath("data")/lingua/config.json` keeps the provider, model, effort and target language, next to the key file and outside the Neovim config repository. The target defaults to `zh-CN`. The same file is rewritten when the config window applies a row.
 
 ```lua
 require("lingua").setup({

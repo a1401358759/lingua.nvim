@@ -13,7 +13,7 @@ local defaults = {
 }
 
 function M.path()
-	return vim.fs.joinpath(vim.fn.stdpath("config"), "lingua", "config.json")
+	return vim.fs.joinpath(vim.fn.stdpath("data"), "lingua", "config.json")
 end
 
 function M.load()
