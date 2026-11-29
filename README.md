@@ -37,15 +37,15 @@ vim.pack.add({ "https://github.com/a1401358759/lingua.nvim" })
 
 | Mode | Key | Action |
 |---|---|---|
-| normal, visual | `<leader>tt` | Translate the paragraph or the selection |
+| normal, visual | `<leader>tl` | Translate the paragraph or the selection |
 | normal | `<leader>tw` | Word card |
 | normal | `<leader>tc` | Config |
 | normal | `<leader>tk` | Set the API key |
-| normal | `<leader>tr` | Translate again, ignoring the cache |
+| normal | `<leader>tR` | Translate again, ignoring the cache |
 | normal | `<leader>ty` | Copy the translation |
 | float | `q`, `<Esc>` | Close |
 
-Inside the config window, `j` and `k` move, `<CR>` applies the row, `e` cycles the effort levels that provider supports, and `q` closes. A level the provider does not have is not offered. A key that is already mapped is left unchanged.
+Inside the config window, `j` and `k` move, `h` and `l` choose the provider or model pane, `<CR>` applies the row, `e` cycles the effort levels that provider supports, and `q` closes. A level the provider does not have is not offered. A key that is already mapped is left unchanged.
 
 ## Providers
 
@@ -76,7 +76,7 @@ require("lingua").setup({
 
 ## Cache
 
-A finished translation is stored under `stdpath("cache")/lingua`. The cache key is the text, the provider, the model, the effort and the target, so changing any of them translates again. `<leader>tr` skips the cache.
+A finished translation is stored under `stdpath("cache")/lingua`. The cache key is the text, the provider, the model, the effort and the target, so changing any of them translates again. `<leader>tR` skips the cache.
 
 ## Layout
 

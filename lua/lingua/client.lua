@@ -13,6 +13,10 @@ local function cancel()
 end
 
 local function effort_body(provider, effort, body)
+	if provider.id == "deepseek" and effort == "off" then
+		body.thinking = { type = "disabled" }
+		return body
+	end
 	if effort == "off" then
 		return body
 	end
@@ -26,6 +30,9 @@ local function effort_body(provider, effort, body)
 		body.enable_thinking = effort ~= "off"
 	elseif provider.id == "zhipu" then
 		body.thinking = { type = "enabled" }
+	elseif provider.id == "deepseek" then
+		body.thinking = { type = "enabled" }
+		body.reasoning_effort = effort
 	else
 		body.reasoning_effort = effort
 	end

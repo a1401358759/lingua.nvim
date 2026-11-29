@@ -33,25 +33,28 @@ end, {
 	end,
 })
 
-local function map(mode, lhs, rhs, desc)
-	vim.keymap.set(mode, lhs, rhs, { desc = desc, silent = true })
-end
+	local function map(mode, lhs, rhs, desc)
+		local modes = type(mode) == "table" and mode or { mode }
+		for _, one in ipairs(modes) do
+			local existing = vim.fn.maparg(lhs, one, false, true)
+			if existing.rhs or existing.callback then
+				return
+			end
+		end
+		vim.keymap.set(mode, lhs, rhs, { desc = desc, silent = true })
+	end
 
-if vim.g.lingua_no_maps then
-	return
-end
-
-map({ "n", "x" }, "<leader>tt", function()
-	run(nil, false)
-end, "Translate")
-map("n", "<leader>tw", function()
-	run("word", false)
-end, "Translate word")
-map("n", "<leader>tc", "<cmd>Lingua config<cr>", "Lingua config")
-map("n", "<leader>tk", "<cmd>Lingua key set<cr>", "Lingua API key")
-map("n", "<leader>tr", function()
-	require("lingua.translate").again()
-end, "Translate again")
-map("n", "<leader>ty", function()
-	require("lingua").copy()
-end, "Copy translation")
+	map({ "n", "x" }, "<leader>tl", function()
+		run(nil, false)
+	end, "Translate")
+	map("n", "<leader>tw", function()
+		run("word", false)
+	end, "Translate word")
+	map("n", "<leader>tc", "<cmd>Lingua config<cr>", "Lingua config")
+	map("n", "<leader>tk", "<cmd>Lingua key set<cr>", "Lingua API key")
+	map("n", "<leader>tR", function()
+		require("lingua.translate").again()
+	end, "Translate again")
+	map("n", "<leader>ty", function()
+		require("lingua").copy()
+	end, "Copy translation")
