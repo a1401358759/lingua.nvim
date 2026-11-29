@@ -25,9 +25,11 @@ function M.word(text)
 		"Before: " .. text.before,
 		"After: " .. text.after,
 		"Return one JSON object and nothing else, with these keys:",
-		'{"word":"lemma","ipa":"phonetic","pos":"adj.","definition":"one line",',
-		'"forms":[{"pos":"n.","word":"noun","meaning":"short"}],',
+		'{"word":"lemma","ipa":"phonetic","pos":"adj.","definition":"the usual sense, one or two sentences",',
+		'"forms":[{"pos":"n.","word":"derived form","meaning":"its sense"}],',
 		'"examples":[{"source":"original sentence","target":"translation"}]}',
+		"definition states the usual meaning, then where the word is used.",
+		"forms lists the other parts of speech and the derived forms, each with a short meaning.",
 		"examples has 3 items. Write definition, meaning and target in " .. text.target .. ".",
 		"Word: " .. text.body,
 	}, "\n")

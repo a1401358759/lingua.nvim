@@ -98,43 +98,57 @@ local function paint_paragraph(text)
 end
 
 local function paint_word(card)
-	local lines = {}
-	local marks = {}
-	local function add(text, group)
+	local lines, marks = {}, {}
+	local function add(text, spans)
 		lines[#lines + 1] = text
-		if group then
-			marks[#marks + 1] = { #lines - 1, group, #text }
+		local col = 0
+		for _, span in ipairs(spans or {}) do
+			local at = text:find(span[1], col + 1, true)
+			if at then
+				marks[#marks + 1] = { #lines - 1, at - 1, span[1], span[2] }
+				col = at - 1 + #span[1]
+			end
 		end
 	end
-	add(card.word or "", "LinguaAccent")
+	local word = card.word or ""
 	local ipa = card.ipa and card.ipa ~= "" and ("/" .. card.ipa .. "/") or ""
-	add(ipa .. (card.pos and ("   " .. card.pos) or ""), "LinguaMuted")
+	local pos = card.pos or ""
+	local head = word
+	if ipa ~= "" then
+		head = head .. "   " .. ipa
+	end
+	if pos ~= "" then
+		head = head .. "   " .. pos
+	end
+	add(head, { { word, "LinguaAccent" }, { ipa, "LinguaMuted" }, { pos, "LinguaAccent" } })
 	add("")
 	add(card.definition or "")
 	local forms = card.forms or {}
 	if #forms > 0 then
 		add("")
-		add("FORMS", "LinguaMuted")
+		add("\xe5\x85\xb6\xe4\xbb\x96\xe8\xaf\x8d\xe6\x80\xa7 / \xe6\xb4\xbe\xe7\x94\x9f\xe5\xbd\xa2\xe5\xbc\x8f", { { "\xe5\x85\xb6\xe4\xbb\x96\xe8\xaf\x8d\xe6\x80\xa7 / \xe6\xb4\xbe\xe7\x94\x9f\xe5\xbd\xa2\xe5\xbc\x8f", "LinguaMuted" } })
 		for _, form in ipairs(forms) do
-			add((form.pos or "") .. "  " .. (form.word or "") .. "  " .. (form.meaning or ""))
+			local tag = form.pos or ""
+			local name = form.word or ""
+			add(tag .. "  " .. name .. "  " .. (form.meaning or ""), { { tag, "LinguaAccent" }, { name, "LinguaAccent" } })
 		end
 	end
 	local examples = card.examples or {}
 	if #examples > 0 then
 		add("")
-		add("EXAMPLES", "LinguaMuted")
+		local label = "\xe4\xbe\x8b\xe5\x8f\xa5  \xc2\xb7  " .. #examples
+		add(label, { { label, "LinguaMuted" } })
 		for index, example in ipairs(examples) do
 			add(index .. "  " .. (example.source or ""))
-			add("   " .. (example.target or ""), "LinguaMuted")
+			add("   " .. (example.target or ""), { { example.target or "", "LinguaMuted" } })
 		end
 	end
 	write(lines)
 	vim.api.nvim_buf_clear_namespace(state.buf, ns, 0, -1)
 	for _, item in ipairs(marks) do
-		mark(item[1], 0, lines[item[1] + 1], item[2])
+		mark(item[1], item[2], item[3], item[4])
 	end
 end
-
 function M.show_text(title, footer, text)
 	open(title, footer)
 	state.kind = "text"
